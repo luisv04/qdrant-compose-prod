@@ -1,0 +1,24 @@
+# Variables de entorno con secretos
+.env
+
+# Datos de Qdrant
+data/
+
+# Logs
+*.log
+logs/
+
+# Archivos temporales del sistema
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Archivos de IDE
+.vscode/
+.idea/
+*.iml
+
+# Archivos de Docker
+.dockerignore
