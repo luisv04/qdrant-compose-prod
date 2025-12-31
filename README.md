@@ -63,3 +63,106 @@ Los datos se almacenan en `./data/qdrant` y se montan en `/qdrant/storage` dentr
 ## Healthcheck
 
 El servicio incluye un healthcheck que verifica el endpoint `/health` cada 30 segundos. El contenedor se considera saludable después de 40 segundos desde el inicio.
+
+## Operaciones Básicas
+
+### Crear una Collection
+
+```bash
+curl -X PUT http://127.0.0.1:6333/collections/my_collection \
+  -H "Content-Type: application/json" \
+  -d '{
+    "vectors": {
+      "size": 384,
+      "distance": "Cosine"
+    }
+  }'
+```
+
+### Listar Collections
+
+```bash
+curl http://127.0.0.1:6333/collections
+```
+
+### Obtener información de una Collection
+
+```bash
+curl http://127.0.0.1:6333/collections/my_collection
+```
+
+### Insertar puntos (vectores)
+
+```bash
+curl -X PUT http://127.0.0.1:6333/collections/my_collection/points \
+  -H "Content-Type: application/json" \
+  -d '{
+    "points": [
+      {
+        "id": 1,
+        "vector": [0.1, 0.2, 0.3, ...],
+        "payload": {"city": "Berlin"}
+      },
+      {
+        "id": 2,
+        "vector": [0.2, 0.3, 0.4, ...],
+        "payload": {"city": "London"}
+      }
+    ]
+  }'
+```
+
+### Buscar vectores similares
+
+```bash
+curl -X POST http://127.0.0.1:6333/collections/my_collection/points/search \
+  -H "Content-Type: application/json" \
+  -d '{
+    "vector": [0.1, 0.2, 0.3, ...],
+    "limit": 5
+  }'
+```
+
+### Obtener puntos por ID
+
+```bash
+curl http://127.0.0.1:6333/collections/my_collection/points?ids=1,2
+```
+
+### Eliminar puntos
+
+```bash
+curl -X POST http://127.0.0.1:6333/collections/my_collection/points/delete \
+  -H "Content-Type: application/json" \
+  -d '{
+    "points": [1, 2]
+  }'
+```
+
+### Eliminar una Collection
+
+```bash
+curl -X DELETE http://127.0.0.1:6333/collections/my_collection
+```
+
+### Consultar con filtros
+
+```bash
+curl -X POST http://127.0.0.1:6333/collections/my_collection/points/scroll \
+  -H "Content-Type: application/json" \
+  -d '{
+    "filter": {
+      "must": [
+        {
+          "key": "city",
+          "match": {
+            "value": "Berlin"
+          }
+        }
+      ]
+    },
+    "limit": 10
+  }'
+```
+
+**Nota**: Reemplaza `my_collection` con el nombre de tu collection y ajusta los vectores según la dimensión configurada en tu collection.
